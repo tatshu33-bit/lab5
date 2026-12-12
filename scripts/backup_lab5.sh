@@ -9,14 +9,14 @@ STAMP=$(date +%Y%m%d_%H%M%S); DUMP="backups/${DB}_${STAMP}.dump"; SQL="backups/$
 
 run() { if [ "${USE_DOCKER:-1}" = 1 ]; then docker exec -i "$CONTAINER" "$@"; else "$@"; fi; }
 count_rows() {  # count_rows <db>
-    run psql -U "$PGUSER" -d "$1" -At -c "SELECT 'customers='||count(*) FROM customers UNION ALL SELECT 'orders='||count(*) FROM orders UNION ALL SELECT 'order_items='||count(*) FROM order_items UNION ALL SELECT 'products='||count(*) FROM products UNION ALL SELECT 'audit_log='||count(*) FROM audit_log UNION ALL SELECT 'mv_daily_sales='||count(*) FROM mv_daily_sales"
+    run psql -U "$PGUSER" -d "$1" -At -c "SELECT 'customers='||count(*) FROM customers UNION ALL SELECT 'orders='||count(*) FROM orders UNION ALL SELECT 'order_items='||count(*) FROM order_items UNION ALL SELECT 'products='||count(*) FROM products UNION ALL SELECT 'audit_log='||count(*) FROM audit_log UNION ALL SELECT 'mv_daily_sales='||count(*) FROM mv_daily_sales ORDER BY 1"
 }
 
 echo "== 1. Резервні копії =="
 run pg_dump -U "$PGUSER" -d "$DB" -F c -Z 6 > "$DUMP"          # custom-формат: стиснення, вибіркове відновлення
 run pg_dump -U "$PGUSER" -d "$DB" --no-owner > "$SQL"          # plain SQL
 ls -lh "$DUMP" "$SQL"
-run pg_restore -l < "$DUMP" | head -15                          # вміст архіву
+run pg_restore -l < "$DUMP" | sed -n "1,15p"                          # вміст архіву
 
 echo "== 2. Відновлення в нову БД $RESTORE_DB =="
 run psql -U "$PGUSER" -d postgres -c "DROP DATABASE IF EXISTS $RESTORE_DB" -c "CREATE DATABASE $RESTORE_DB"
