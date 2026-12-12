@@ -42,7 +42,7 @@ ROLLBACK;
 BEGIN;
 SELECT tier, lifetime_value FROM customer_loyalty WHERE customer_id = 1;
 UPDATE products SET units_in_stock = 12, reorder_level = 10 WHERE product_id = 1;   -- поблизу порога
-SELECT create_order(1, 1, 'Нова пошта', 100, jsonb_build_array(jsonb_build_object('product_id', 1, 'quantity', 5)));
+SELECT create_order(1, 1, 'Нова пошта', 100, jsonb_build_array(jsonb_build_object('product_id', 1, 'quantity', 8)));
 SELECT tier, lifetime_value FROM customer_loyalty WHERE customer_id = 1;
 SELECT * FROM restock_requests WHERE product_id = 1;
 SELECT * FROM customer_notifications WHERE customer_id = 1 ORDER BY notification_id DESC LIMIT 3;
